@@ -680,6 +680,7 @@ a {
 .overview-status-line {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 16px;
   margin-top: 13px;
   color: var(--muted);
@@ -699,6 +700,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
 }
 
 .overview-engine-state::before {
