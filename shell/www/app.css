@@ -824,6 +824,18 @@ a {
   overflow-wrap: anywhere;
 }
 
+#statusRows .overview-engine-actions button:disabled:not([aria-busy="true"]) {
+  color: #96a3b7;
+  background: transparent;
+  border-color: rgba(159, 176, 200, 0.18);
+  opacity: 1;
+}
+
+.overview-engine-actions button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
 @media (max-width: 360px) {
   .overview-action-group {
     grid-template-columns: 43px minmax(0, 1fr);

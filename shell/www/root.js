@@ -596,42 +596,42 @@
     const info = engineUpdateInfo(engine);
     if (!installed) {
       return {
-        disabled: " disabled",
+        disabled: true,
         title: "Сначала установи пакет.",
       };
     }
     if (state.packageUpdatesLoading && !info) {
       return {
-        disabled: " disabled",
+        disabled: true,
         title: "Сначала дождись проверки обновлений.",
       };
     }
     if (!info) {
       return {
-        disabled: " disabled",
+        disabled: true,
         title: "Сначала нажмите «Проверить обновления».",
       };
     }
     if (info.opkgHasUpdate && info.opkgPrerelease) {
       return {
-        disabled: " disabled",
+        disabled: true,
         title: "Entware предлагает предрелиз. Установка этой версии отключена.",
       };
     }
     if (info.compatBlocked) {
       return {
-        disabled: " disabled",
+        disabled: true,
         title: "Обновление этого пакета через Entware отключено для данной архитектуры.",
       };
     }
     if (!info.safeOpkgUpdate) {
       return {
-        disabled: " disabled",
+        disabled: true,
         title: "По имеющимся спискам Entware подходящего пакета для обновления нет.",
       };
     }
     return {
-      disabled: "",
+      disabled: false,
       title: "Установить предложенную Entware версию пакета.",
     };
   }
@@ -977,18 +977,28 @@
     overviewStatusLine.hidden = false;
   }
 
+  function renderEngineActionButton(kind, engine, action, style, title, disabled = false) {
+    const pending = actionBusyMatches(kind, engine, action);
+    const actionAttributes = kind === "package"
+      ? `data-package-engine="${engine}" data-package-action="${action}"`
+      : `data-engine="${engine}" data-engine-action="${action}"`;
+    return `<button type="button" class="${style}" ${actionAttributes}
+      title="${escapeHtml(title)}"${disabled || state.actionBusy ? " disabled" : ""}${pending ? ' aria-busy="true"' : ""}>${actionLabel(kind, action, pending)}</button>`;
+  }
+
   function renderEngineRow(options) {
-    const busy = Boolean(state.actionBusy);
     const engine = options.engine;
     const updateState = updateButtonState(engine, options.installed);
-    const serviceDisabled = busy || !options.serviceEnabled ? " disabled" : "";
+    const serviceUnavailable = options.serviceEnabled ? "" : "Сервис движка недоступен.";
+    const startDisabled = serviceUnavailable || (options.running ? "Движок уже запущен." : "");
+    const stopDisabled = serviceUnavailable || (options.running ? "" : "Движок остановлен.");
     const statusText = engineStatusLabel(options.installed, options.running);
     const packageButtons = options.installed
       ? `
-          <button type="button" class="info" data-package-engine="${engine}" data-package-action="update"${busy ? " disabled" : updateState.disabled} title="${escapeHtml(updateState.title)}">${actionLabel("package", "update", actionBusyMatches("package", engine, "update"))}</button>
-          <button type="button" class="danger" data-package-engine="${engine}" data-package-action="remove" title="Остановить сервис и удалить пакет после подтверждения"${busy ? " disabled" : ""}>${actionLabel("package", "remove", actionBusyMatches("package", engine, "remove"))}</button>
+          ${renderEngineActionButton("package", engine, "update", "info", updateState.title, updateState.disabled)}
+          ${renderEngineActionButton("package", engine, "remove", "danger", "Остановить сервис и удалить пакет после подтверждения")}
         `
-      : `<button type="button" class="secondary" data-package-engine="${engine}" data-package-action="install" title="Установить пакет движка из Entware"${busy ? " disabled" : ""}>${actionLabel("package", "install", actionBusyMatches("package", engine, "install"))}</button>`;
+      : renderEngineActionButton("package", engine, "install", "secondary", "Установить пакет движка из Entware");
 
     return `
       <section class="engine-row manage-engine-row summary-row-${engine}">
@@ -1022,9 +1032,9 @@
           <div class="overview-action-group">
             <span class="overview-action-label">Сервис</span>
             <div class="overview-action-buttons">
-              <button type="button" class="secondary" data-engine="${engine}" data-engine-action="start" title="Запустить движок с конфигурацией на роутере"${serviceDisabled}>${actionLabel("service", "start", actionBusyMatches("service", engine, "start"))}</button>
-              <button type="button" class="danger" data-engine="${engine}" data-engine-action="stop" title="Остановить движок и прервать подключения через него"${serviceDisabled}>${actionLabel("service", "stop", actionBusyMatches("service", engine, "stop"))}</button>
-              <button type="button" class="warning" data-engine="${engine}" data-engine-action="restart" title="Перезапустить движок с сохранённой конфигурацией. Соединения через него кратко прервутся."${serviceDisabled}>${actionLabel("service", "restart", actionBusyMatches("service", engine, "restart"))}</button>
+              ${renderEngineActionButton("service", engine, "start", "secondary", startDisabled || "Запустить движок с конфигурацией на роутере", Boolean(startDisabled))}
+              ${renderEngineActionButton("service", engine, "stop", "danger", stopDisabled || "Остановить движок и прервать подключения через него", Boolean(stopDisabled))}
+              ${renderEngineActionButton("service", engine, "restart", "warning", stopDisabled || "Перезапустить движок с сохранённой конфигурацией. Соединения через него кратко прервутся.", Boolean(stopDisabled))}
             </div>
           </div>
         </div>
@@ -1095,7 +1105,7 @@
         title: "Xray",
         installed: Boolean(status.xrayInstalled),
         running: Boolean(status.xrayRunning),
-        serviceEnabled: Boolean(status.xrayInstalled),
+        serviceEnabled: Boolean(status.xrayInstalled && (status.xrayService ?? true)),
         version: status.xrayVersion,
         updatedAt: status.xrayUpdatedAt,
         configPath: status.xrayConfigPath || "/opt/etc/xray/config.json",

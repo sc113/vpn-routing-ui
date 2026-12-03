@@ -60,6 +60,7 @@ echo ""
 
 XRAY_INSTALLED=0
 XRAY_RUNNING=0
+XRAY_SERVICE=0
 SINGBOX_INSTALLED=0
 SINGBOX_RUNNING=0
 SINGBOX_SERVICE=0
@@ -73,6 +74,7 @@ if [ -x /opt/sbin/xray ]; then
   XRAY_BIN=/opt/sbin/xray
 fi
 pidof xray >/dev/null 2>&1 && XRAY_RUNNING=1
+[ -f "$XRAY_INIT" ] && XRAY_SERVICE=1
 for binary in /opt/bin/sing-box /opt/sbin/sing-box /opt/bin/sing-box-go /opt/sbin/sing-box-go; do
   if [ -x "$binary" ]; then
     SINGBOX_INSTALLED=1
@@ -144,6 +146,7 @@ fi
 printf '{'
 printf '"xrayInstalled":%s,' "$(bool_json "$XRAY_INSTALLED")"
 printf '"xrayRunning":%s,' "$(bool_json "$XRAY_RUNNING")"
+printf '"xrayService":%s,' "$(bool_json "$XRAY_SERVICE")"
 printf '"singboxInstalled":%s,' "$(bool_json "$SINGBOX_INSTALLED")"
 printf '"singboxRunning":%s,' "$(bool_json "$SINGBOX_RUNNING")"
 printf '"singboxService":%s,' "$(bool_json "$SINGBOX_SERVICE")"
