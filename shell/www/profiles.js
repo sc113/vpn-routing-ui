@@ -4112,8 +4112,8 @@ function renderTechnicalPreview(force) {
     const built = buildEngineConfigsFromProfiles(state.profilesDoc);
     if ($("generatedConfigPreview")) {
       $("generatedConfigPreview").value = pretty({
-        xray: built.xrayConfig,
         singBox: built.singboxConfig,
+        xray: built.xrayConfig,
       });
     }
   } catch (error) {

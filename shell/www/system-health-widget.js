@@ -127,7 +127,7 @@
     if (health.processesMeasured) {
       html +=
         row("⚙️", "NDM", formatPercent(health.ndmCpu, 1), "CPU процесса ndm/KeeneticOS.", loadLevel(health.ndmCpu)) +
-        row("🚇", "VPN", formatPercent(health.vpnCpu, 1), "Суммарный CPU xray и sing-box.", loadLevel(health.vpnCpu)) +
+        row("🚇", "VPN", formatPercent(health.vpnCpu, 1), "Суммарный CPU sing-box и Xray.", loadLevel(health.vpnCpu)) +
         row("🔀", "ProxyN", formatPercent(health.proxyCpu, 1), "CPU процессов ProxyN.", loadLevel(health.proxyCpu));
     }
     const sampledAt = sampledAtLabel(health.sampledAt);

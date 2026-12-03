@@ -526,10 +526,10 @@
       text = "Не удалось проверить пакеты Entware.";
       kind = "error";
     } else if (state.packageUpdates) {
-      const { xray, singbox, refreshOk } = state.packageUpdates;
+      const { singbox, xray, refreshOk } = state.packageUpdates;
       const available = [
-        ["Xray", xray],
         ["sing-box", singbox],
+        ["Xray", xray],
       ]
         .filter((entry) => {
           const info = entry[1];
@@ -961,8 +961,8 @@
       ? `Ключи <strong>${active} из ${profiles.length}</strong> включены`
       : "Статус ключей недоступен";
     const engines = [
-      ["Xray", status.xrayInstalled, status.xrayRunning],
       ["sing-box", status.singboxInstalled, status.singboxRunning],
+      ["Xray", status.xrayInstalled, status.xrayRunning],
     ];
     overviewStatusLine.innerHTML = `
       <span title="Включённые профили среди сохранённых на роутере">
@@ -1066,7 +1066,7 @@
         </div>
         <div class="overview-action-buttons overview-reset-buttons">
           <button type="button" class="info" data-router-action="dns-refresh" title="Пересобрать DNS-маршруты и кэш. Включение интерфейсов Keenetic находится в списке ключей."${busy ? " disabled" : ""}>${actionLabel("router", "dns-refresh", actionBusyMatches("router", "dns", "dns-refresh"))}</button>
-          <button type="button" class="warning" data-router-action="vpn-refresh" title="Перезапустить Xray и sing-box, используемые маршрутами. Включение интерфейсов Keenetic находится в списке ключей."${busy || !profiles ? " disabled" : ""}>${actionLabel("router", "vpn-refresh", actionBusyMatches("router", "vpn", "vpn-refresh"))}</button>
+          <button type="button" class="warning" data-router-action="vpn-refresh" title="Перезапустить sing-box и Xray, используемые маршрутами. Включение интерфейсов Keenetic находится в списке ключей."${busy || !profiles ? " disabled" : ""}>${actionLabel("router", "vpn-refresh", actionBusyMatches("router", "vpn", "vpn-refresh"))}</button>
         </div>
       </section>`;
   }
@@ -1080,17 +1080,6 @@
 
     statusRows.innerHTML = [
       renderEngineRow({
-        engine: "xray",
-        title: "Xray",
-        installed: Boolean(status.xrayInstalled),
-        running: Boolean(status.xrayRunning),
-        serviceEnabled: Boolean(status.xrayInstalled),
-        version: status.xrayVersion,
-        updatedAt: status.xrayUpdatedAt,
-        configPath: status.xrayConfigPath || "/opt/etc/xray/config.json",
-        icon: "M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01",
-      }),
-      renderEngineRow({
         engine: "singbox",
         title: "sing-box",
         installed: Boolean(status.singboxInstalled),
@@ -1100,6 +1089,17 @@
         updatedAt: status.singboxUpdatedAt,
         configPath: status.singboxConfigPath || "/opt/etc/sing-box/config.json",
         icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9",
+      }),
+      renderEngineRow({
+        engine: "xray",
+        title: "Xray",
+        installed: Boolean(status.xrayInstalled),
+        running: Boolean(status.xrayRunning),
+        serviceEnabled: Boolean(status.xrayInstalled),
+        version: status.xrayVersion,
+        updatedAt: status.xrayUpdatedAt,
+        configPath: status.xrayConfigPath || "/opt/etc/xray/config.json",
+        icon: "M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01",
       }),
       renderRoutingRow(),
     ].join("");
@@ -1117,7 +1117,7 @@
     state.packageUpdatesError = "";
     renderEngineRows();
     if (!opts.quiet) {
-      showBanner("warn", refresh ? "Проверяем версии Xray и sing-box..." : "Загружаем версии Xray и sing-box...");
+      showBanner("warn", refresh ? "Проверяем версии sing-box и Xray..." : "Загружаем версии sing-box и Xray...");
     }
     try {
       const data = await fetchJson(`/cgi-bin/package-updates.cgi?refresh=${refresh ? "1" : "0"}`, {
@@ -1131,7 +1131,7 @@
         if (refresh && data.refreshOk === false) {
           showBanner("warn", "Не удалось обновить все списки Entware. Показаны версии по имеющимся данным.");
         } else {
-          showBanner("ok", refresh ? "Версии Xray и sing-box проверены." : "Версии Xray и sing-box загружены.");
+          showBanner("ok", refresh ? "Версии sing-box и Xray проверены." : "Версии sing-box и Xray загружены.");
         }
       }
     } catch (error) {

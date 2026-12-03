@@ -111,10 +111,7 @@ if [ "$restart_singbox" = "1" ] && [ -x /opt/etc/init.d/S99sing-box ]; then
   if ! run_cmd "/opt/etc/init.d/S99sing-box restart"; then
     fail "Не удалось перезапустить sing-box" "$CMD_OUTPUT"
   fi
-  if [ -n "$messages" ]; then
-    messages="$messages "
-  fi
-  messages="${messages}sing-box перезапущен."
+  messages="sing-box перезапущен.${messages:+ $messages}"
 fi
 
 if ! ndmc -c 'system configuration save' >/tmp/vpn-route-refresh-save.$$ 2>&1; then
